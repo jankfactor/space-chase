@@ -37,3 +37,10 @@ Mount `Images/SpaceChase.adf` and open `!SpcChase`. `TARGETCOPY` is optional for
 Install and enable [SpaceChase Mesh Tools](Scripts/blender_spacechase.py) in Blender 4.2 or later. Select **File → Import → SpaceChase Mesh (.scmesh.json)** to open an existing model from `Scripts/prototypes`. Select your mesh objects and use **File → Export → SpaceChase Mesh (.scmesh.json)** to export them.
 
 To use a custom model in the game, replace the corresponding mesh input or point its entry in [the mesh converter](Scripts/convert-to-fixed-point.js) to the new file, then run `./build.sh`.
+
+## Thanks
+
+- Tara Collin for ArchieSDK.
+- Steve Harrison for QTM Player.
+- Robert Smallshire for the Oak Tools.
+- Paolo Baerlocher for sharing their Aldebaran routines, an understanding of which which helped speed up special cases in the render pipeline.
