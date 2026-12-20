@@ -6,8 +6,6 @@
 
 SpaceChase is a 3D game for the Acorn Archimedes, written in C and ARM assembly. Pursue a suspect across several star systems, fend off their backup, and bring them back to base. The art, music, 3D models, and sound effects were made by hand. The code uses custom 3D routines that I've been working on for several years, but now LLMs are at a level where they've helped get this to the finish line. 
 
-If the browser version has audio or performance issues, try the downloadable disc image on original hardware or in a dedicated emulator such as Arculator or RPCEmu.
-
 ⚠️ I won't be monitoring issues or reviewing pull requests, but you're welcome to use, modify, and share the code under the terms of the [MIT license](LICENSE). ⚠️
 
 ## Build the game
