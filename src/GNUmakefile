@@ -38,7 +38,7 @@ LIBS := -lm
 LDFLAGS := -L$(GCCSDK_INSTALL_ENV)/lib -static
 
 # Source files (.c or .s)
-SRCFILES ?= main.c game_flow.c jankfactor.c intro.c mission.c gameover.c warp.c game3d.c intercom.c math3d.c font.c palette.c entity.c ai.c missile.c asm/poly.s asm/utils.s asm/blit.s asm/fast_poly.s asm/fillcircle.s asm/line.s meshes_data.c render.c lines.c utils.c
+SRCFILES ?= main.c game_flow.c jankfactor.c intro.c outro.c mission.c gameover.c warp.c game3d.c intercom.c math3d.c font.c palette.c entity.c ai.c missile.c asm/poly.s asm/utils.s asm/blit.s asm/fast_poly.s asm/fillcircle.s asm/line.s meshes_data.c render.c lines.c utils.c
 
 ifeq ($(strip $(SRCFILES)),)
 $(error SRCFILES is empty. Use the build script which passes this in.)

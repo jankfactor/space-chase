@@ -105,10 +105,23 @@ function buildParts(vertices, faces, objectNames, label, lines = []) {
     }
   }
 
+  /* Parts meeting at a point or sloping edge share vertices that lie in the
+   * true separating plane. The 8-bit normal cannot hold them all exactly on
+   * it, so a contact vertex within that rounding error of the plane does not
+   * count as straddling. The order is then only inexact for cameras inside
+   * the same sliver, where the parts overlap by at most the contact itself. */
+  const near = (v, w) => AXES.every(axis => Math.abs(v[axis] - w[axis]) <= 2);
+  for (const part of parts)
+    part.contact = part.vertices.map(v => part.faces.length > 0 && parts.some(other =>
+      other !== part && other.faces.length && other.vertices.some(w => near(v, w))));
   for (const plane of candidates) {
     plane.bounds = parts.map(part => {
       const values = part.vertices.map(vertex => dot(plane.normal, vertex) / 256);
-      return [Math.min(...values), Math.max(...values)];
+      const solid = values.filter((value, i) => !part.contact[i] ||
+        Math.abs(value - plane.distance) >
+          1 + AXES.reduce((sum, axis) => sum + Math.abs(part.vertices[i][axis]), 0) / 512);
+      const used = solid.length ? solid : values;
+      return [Math.min(...used), Math.max(...used)];
     });
   }
   const failed = new Set();

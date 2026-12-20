@@ -13,6 +13,7 @@ typedef enum {
     MESH_STATION_3,
     MESH_STATION_4,
     MESH_MISSILE_BOAT,
+    MESH_COP, /* Police ship: intro and outro only, never spawned in levels. */
     MESH_COUNT
 } mesh_id_t;
 

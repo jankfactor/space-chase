@@ -17,17 +17,24 @@ export TARGETCOPY="${TARGETCOPY:-}"
 # Every build starts clean; --adfs packages the selected game build.
 ADFS=no
 A5000=no
+OUTRO_TEST=no
 for option do
     case "$option" in
         --adfs) ADFS=yes ;;
         --a5000|A5000) A5000=yes ;;
-        *) echo "Usage: $0 [--adfs] [--a5000|A5000]" >&2; exit 1 ;;
+        --outro-test) OUTRO_TEST=yes ;;
+        *) echo "Usage: $0 [--adfs] [--a5000|A5000] [--outro-test]" >&2; exit 1 ;;
     esac
 done
 
 export BUILD_DEFINES=""
 if [ "$A5000" = yes ]; then
     BUILD_DEFINES="-DA5000"
+fi
+
+# Start directly at the outro when testing it.
+if [ "$OUTRO_TEST" = yes ]; then
+    BUILD_DEFINES="$BUILD_DEFINES -DOUTRO_TEST"
 fi
 
 if [ "$ADFS" = yes ]; then
@@ -45,7 +52,7 @@ fi
 
 # Shared source list used by both makefiles. Keep this as the single source
 # of truth when invoking builds through this script.
-export SRCFILES="main.c game_flow.c jankfactor.c intro.c mission.c gameover.c warp.c game3d.c intercom.c math3d.c font.c palette.c entity.c ai.c missile.c asm/poly.s asm/utils.s asm/blit.s asm/fast_poly.s asm/fillcircle.s asm/line.s meshes_data.c render.c lines.c utils.c"
+export SRCFILES="main.c game_flow.c jankfactor.c intro.c outro.c mission.c gameover.c warp.c game3d.c intercom.c math3d.c font.c palette.c entity.c ai.c missile.c asm/poly.s asm/utils.s asm/blit.s asm/fast_poly.s asm/fillcircle.s asm/line.s meshes_data.c render.c lines.c utils.c"
 
 # Validate OBJ parts and regenerate their draw orders before compiling assets.
 node Scripts/convert-to-fixed-point.js

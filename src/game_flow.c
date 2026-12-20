@@ -4,6 +4,7 @@
 #include "intro.h"
 #include "jankfactor.h"
 #include "mission.h"
+#include "outro.h"
 #include "utils.h"
 #include "warp.h"
 
@@ -33,6 +34,22 @@ int game_flow_run(void)
   {
     if (qtm_load("<SpaceChase$Dir>.intro") != 0)
       return GAME_STAGE_INTRO_LOAD_ERROR;
+
+#ifdef OUTRO_TEST
+    /* ./build.sh --outro-test: the outro is the first screen, and Enter on
+     * the intro returns to it. Never set for release builds. */
+    if (!first_start)
+    {
+      result = intro_run();
+      if (result == GAME_STAGE_QUIT)
+        return result;
+    }
+    first_start = 0;
+    if (qtm_load("<SpaceChase$Dir>.ingame") != 0)
+      return GAME_STAGE_INGAME_LOAD_ERROR;
+    outro_run();
+    continue;
+#endif
 
     if (first_start)
     {
@@ -74,6 +91,9 @@ int game_flow_run(void)
       }
       if (result == GAME_STAGE_LOST)
         break;
+      /* Only the last level's NEXT is a win; the loop then ends itself. */
+      if (level->final_level)
+        outro_run();
     }
   }
 }

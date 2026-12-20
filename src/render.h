@@ -18,6 +18,8 @@ void setup_render(void);
 /* Steering and speed arguments are already integrated over the frame delta. */
 void render_starfield(int roll_step, int pitch_step, int speed_step, unsigned char *ptr);
 void render_starfield_intro(int cx, int cy, int w, int h, int speed_step, unsigned char *ptr);
+/* Outro: stars fall into (cx, cy); only rows top..top+h-1 are drawn. */
+void render_starfield_receding(int cx, int cy, int top, int h, int speed_step, unsigned char *ptr);
 void entity_prepass(mat43_t *view_mat, entity_t *entity);
 void render_model(entity_t *entity, int flash, const entity_t *hit_flash_target);
 void exploding_model(entity_t *entity, int offset);

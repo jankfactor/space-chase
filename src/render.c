@@ -215,6 +215,61 @@ void render_starfield_intro(int cx, int cy, int w, int h, int speed_step,
   }
 }
 
+/* Outro spawn: on a ring outside the scene and close to the eye, so the
+ * star enters at an edge and ends 3..12 px from the centre at STAR_Z_MAX. */
+static void respawn_star_receding(int i)
+{
+  int r = rand();
+  int ang = r & 0x3FF;
+  int radius = ((r >> 10) & 0x3F) + 192; /* pixels; 8.4 result fits a short */
+  int c_fix = sine_table[(ang + 256) & _SINETABLE_SIZE];
+  int s_fix = sine_table[ang];
+
+  g_star_x[i] = (short)((c_fix * radius) >> 12);
+  g_star_y[i] = (short)((s_fix * radius) >> 12);
+  g_star_z[i] = (unsigned short)(STAR_Z_MIN + ((r >> 17) & 0x1F));
+}
+
+/* Time-reversed intro starfield: the camera backs away from (cx, cy), so
+ * stars fall inward and dim. Rows top..top+h-1 are drawn; a star outside
+ * them is still approaching and is kept. Same per-star cost as the intro:
+ * three small MULs, one table load, no divide. speed_step <= 128. */
+void render_starfield_receding(int cx, int cy, int top, int h, int speed_step,
+                               unsigned char *ptr)
+{
+  int i;
+  int x, y, z;
+  int q;
+  int sx, sy;
+
+  for (i = 0; i < NUM_STARS; ++i)
+  {
+    z = (int)g_star_z[i] + speed_step;
+    if (z > STAR_Z_MAX)
+    {
+      respawn_star_receding(i);
+      continue;
+    }
+
+    /* x * z stays constant: scale by (1 - speed / new z). */
+    q = speed_step * one_over_table[z];
+    x = g_star_x[i];
+    y = g_star_y[i];
+    x -= (x * q) >> STAR_Q_SHIFT;
+    y -= (y * q) >> STAR_Q_SHIFT;
+
+    g_star_x[i] = (short)x;
+    g_star_y[i] = (short)y;
+    g_star_z[i] = (unsigned short)z;
+
+    sx = (x >> STAR_FP_BITS) + cx;
+    sy = (y >> STAR_FP_BITS) + cy;
+    if ((unsigned)sx < SCREEN_W && (unsigned)(sy - top) < (unsigned)h)
+      ptr[(sy << 8) + (sy << 6) + sx] =
+          g_star_brightness_lut[z >> STAR_BRIGHT_SHIFT];
+  }
+}
+
 void entity_prepass(mat43_t *view_mat, entity_t *entity)
 {
   const mesh_asset_t *asset = entity->mesh;

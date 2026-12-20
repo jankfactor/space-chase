@@ -82,6 +82,14 @@ const MESHES = [
     lod: path.join(__dirname, 'prototypes', 'MissileBoat_LOD.obj'),
     scaleModifier: 3.0
   },
+  /* Showcase only (intro and outro): no LOD or combat attributes. Appended
+   * so the gameplay mesh ids, and the consecutive stations, keep their slots. */
+  {
+    enumName: 'MESH_COP',
+    varPrefix: 'mesh_cop',
+    input: path.join(__dirname, 'prototypes', 'Cop.scmesh.json'),
+    scaleModifier: 1.0
+  },
 ];
 
 const defaultOut = path.join(__dirname, '..', 'src', 'meshes_data.c');

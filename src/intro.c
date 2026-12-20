@@ -32,6 +32,7 @@ typedef struct intro_ship
 
 /* Precomputed distances keep every rotation inside the cleared ship area. */
 static const intro_ship_t g_intro_ships[] = {
+  {&g_mesh_assets[MESH_COP], 46 << 16},
   {&g_mesh_assets[MESH_SHIP], 50 << 16},
   // {&g_mesh_assets[MESH_INTERCEPTOR], 25 << 16},
   {&g_mesh_assets[MESH_ADVANCED_INTERCEPTOR], 35 << 16},
@@ -70,24 +71,6 @@ static const char *const g_intro_texts[] = {
 
 static const unsigned char g_intro_text_colours[] = {20, 86, 119};
 
-typedef struct intro_text_state
-{
-  unsigned int text_index;
-  unsigned int page_id;
-  unsigned int revealed;
-  unsigned int type_remaining;
-  unsigned int hold_remaining;
-} intro_text_state_t;
-
-typedef struct intro_text_draw_state
-{
-  unsigned int page_id;
-  unsigned int revealed;
-  unsigned int colour_index;
-  unsigned int line_offset;
-  unsigned int cursor_offset;
-} intro_text_draw_state_t;
-
 static void intro_wait_for_key_release(void)
 {
   /* Do not carry the game-over dismissal into start/quit on this screen. */
@@ -102,11 +85,27 @@ static void intro_clear_text(void)
                SCREEN_STRIDE * INTRO_TEXT_Y);
 }
 
-static void intro_update_text(intro_text_state_t *state)
+void intro_text_init(intro_text_state_t *state,
+                     intro_text_draw_state_t *draw_states,
+                     const char *const *texts, unsigned int text_count)
+{
+  state->texts = texts;
+  state->text_count = text_count;
+  state->text_index = 0;
+  state->page_id = 1;
+  state->revealed = 0;
+  state->type_remaining = INTRO_TEXT_TYPE_VSYNCS;
+  state->hold_remaining = INTRO_TEXT_HOLD_VSYNCS;
+  /* Page 0 never occurs, so each bank clears and types from scratch. */
+  draw_states[0].page_id = 0;
+  draw_states[1].page_id = 0;
+}
+
+void intro_update_text(intro_text_state_t *state)
 {
   const char *text;
 
-  text = g_intro_texts[state->text_index];
+  text = state->texts[state->text_index];
   if (text[state->revealed] != '\0')
   {
     --state->type_remaining;
@@ -123,7 +122,7 @@ static void intro_update_text(intro_text_state_t *state)
     return;
 
   ++state->text_index;
-  if (state->text_index == sizeof(g_intro_texts) / sizeof(g_intro_texts[0]))
+  if (state->text_index == state->text_count)
     state->text_index = 0;
 
   ++state->page_id;
@@ -134,8 +133,8 @@ static void intro_update_text(intro_text_state_t *state)
   state->hold_remaining = INTRO_TEXT_HOLD_VSYNCS;
 }
 
-static void intro_draw_text(const intro_text_state_t *state,
-                            intro_text_draw_state_t *draw_state)
+void intro_draw_text(const intro_text_state_t *state,
+                     intro_text_draw_state_t *draw_state)
 {
   const char *text;
   char c;
@@ -150,7 +149,7 @@ static void intro_draw_text(const intro_text_state_t *state,
     draw_state->cursor_offset = draw_state->line_offset;
   }
 
-  text = g_intro_texts[state->text_index];
+  text = state->texts[state->text_index];
   while (draw_state->revealed != state->revealed)
   {
     c = text[draw_state->revealed];
@@ -241,13 +240,8 @@ int intro_run(void)
 
   qtm_select_tune(0);
 
-  text_state.text_index = 0;
-  text_state.page_id = 1;
-  text_state.revealed = 0;
-  text_state.type_remaining = INTRO_TEXT_TYPE_VSYNCS;
-  text_state.hold_remaining = INTRO_TEXT_HOLD_VSYNCS;
-  text_draw_state[0].page_id = 0;
-  text_draw_state[1].page_id = 0;
+  intro_text_init(&text_state, text_draw_state, g_intro_texts,
+                  sizeof(g_intro_texts) / sizeof(g_intro_texts[0]));
   draw_bank = 0;
   heading = 0;
   roll = 0;
