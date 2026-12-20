@@ -1,5 +1,7 @@
 # SpaceChase
 
+![SpaceChase cover artwork](spacechase-cover.png)
+
 [Play SpaceChase in your browser or download the disc image on itch.io](https://jankfactor.itch.io/spacechase)
 
 SpaceChase is a 3D game for the Acorn Archimedes, written in C and ARM assembly. Pursue a suspect across several star systems, fend off their backup, and bring them back to base. The art, music, 3D models, and sound effects were made by hand. The code uses custom 3D routines that I've been working on for several years, but now LLMs are at a level where they've helped get this to the finish line. 
