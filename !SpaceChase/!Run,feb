@@ -1,0 +1,8 @@
+Set SpaceChase$Dir <Obey$Dir>
+WimpSlot -min 512K -max 512K
+| RMLoad <SpaceChase$Dir>.CLib
+| RMEnsure CallASWI 0.19 RMLoad <SpaceChase$Dir>.CallASWI
+| RMEnsure SharedUnixLibrary 1.07 RMLoad <SpaceChase$Dir>.SharedULib
+Run <Obey$Dir>.QTMModule
+<SpaceChase$Dir>.!RunImage
+RMKill QTMTracker 

@@ -1,0 +1,27 @@
+# C Object files
+*/o/*,ffd
+src/obj
+src/obj_perf
+src/output
+\!SpaceChase/\!RunImage,ff8
+\!SpaceChase/PerfTest,ff8
+\!SpaceChase/\!Sprites,ff9
+
+# Visual Studio Code
+.vscode
+# Hex editor extension metadata
+*.tags
+
+# Machine-specific build settings
+.env.local
+.venv/
+Images/
+
+# Apple crap
+.DS_Store
+
+# Blender backups (palette.blend1, .blend2, ...)
+*.blend[0-9]*
+
+# Blender/Python tool imports
+__pycache__/
